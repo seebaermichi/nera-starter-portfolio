@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
+import { satisfiesFloor } from '@nera-static/plugin-utils/guard'
 import { listFiles, loadYaml, parseYaml } from '@nera-static/test-utils'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -43,18 +44,23 @@ describe('package.json starter contract', () => {
         expect(pkg.optionalDependencies).toBeUndefined()
     })
 
-    it('uses theme-business 1.x (the seams of ROADMAP-themes.md §S3)', () => {
-        expect(pkg.dependencies['@nera-static/theme-business']).toMatch(/^\^1\./)
-    })
-
-    it('uses plugin-contact-form 1.1.1 or later (it publishes the client script)', () => {
-        const [major, minor, patch] = pkg.dependencies['@nera-static/plugin-contact-form']
-            .slice(1).split('.').map(Number)
-        expect(major === 1 && (minor > 1 || (minor === 1 && patch >= 1))).toBe(true)
-    })
-
-    it('uses plugin-structured-data 1.1 or later (it names the entity after app.name)', () => {
-        expect(pkg.dependencies['@nera-static/plugin-structured-data']).toMatch(/^\^1\.([1-9]|\d{2,})\./)
+    it('uses theme-business 2 and plugins that satisfy its peer ranges', () => {
+        // A caret range stays in the major of its floor.
+        const satisfies = (range, floor) => {
+            const version = range.slice(1)
+            return version.split('.')[0] === floor.split('.')[0] && satisfiesFloor(version, floor)
+        }
+        expect(satisfies(pkg.dependencies['@nera-static/theme-business'], '2.0.0')).toBe(true)
+        const peers = Object.entries(readPackage('node_modules/@nera-static/theme-business').peerDependencies)
+        expect(peers.length).toBeGreaterThan(0)
+        for (const [name, range] of peers) {
+            expect(range, name).toMatch(/^\^\d+\.\d+\.\d+$/)
+            expect(satisfies(pkg.dependencies[name], range.slice(1)), name).toBe(true)
+        }
+        // plugin-contact-form 2.0.0 ships its script to /_nera/contact-form.js.
+        expect(satisfies(pkg.dependencies['@nera-static/plugin-contact-form'], '2.0.0')).toBe(true)
+        // plugin-structured-data names the entity after app.name since 1.1.0.
+        expect(satisfies(pkg.dependencies['@nera-static/plugin-structured-data'], '2.0.0')).toBe(true)
     })
 
     it('has no lifecycle scripts besides prepare', () => {
@@ -88,11 +94,6 @@ describe('package.json starter contract', () => {
     })
 })
 
-// The plugins whose templates theme/views/vendor/ holds unchanged.
-const TEMPLATE_PLUGINS = [
-    'plugin-contact-form', 'plugin-images', 'plugin-navigation', 'plugin-social-media-links', 'plugin-structured-data',
-]
-
 // The seams of theme-business this starter fills (ROADMAP-themes.md §S2.4, §S3.2).
 const SEAMS = ['hero-media', 'card-media', 'contact-form', 'nav-main', 'footer-extra', 'head-extra']
 
@@ -101,9 +102,6 @@ const SEAMS = ['hero-media', 'card-media', 'contact-form', 'nav-main', 'footer-e
 const CARD_SIZES = '(min-width: 76em) 17.2em, (min-width: 57.4em) 34vw, (min-width: 38.8em) 50vw, 100vw'
 const HERO_SIZES = '(min-width: 76.5em) 34.9em, (min-width: 48em) 51vw, 100vw'
 const GALLERY_SIZES = '(min-width: 76.5em) 17.2em, (min-width: 64em) 25vw, (min-width: 48em) 34vw, 50vw'
-
-// plugin-social-media-links' icon partial, which loads Font Awesome from a CDN.
-const CDN_PARTIAL = 'fontawesome-cdn-link.pug'
 
 describe('theme folder', () => {
     it('ships none of the scaffold-default views, which would shadow the theme', () => {
@@ -143,36 +141,37 @@ describe('theme folder', () => {
         expect(readConfig('images').sizes).toBe(GALLERY_SIZES)
     })
 
-    it('ships no CDN partial', () => {
-        expect(listFiles(path.join(ROOT, 'theme')).filter((f) => path.basename(f) === CDN_PARTIAL)).toEqual([])
-    })
-
-    it.each(TEMPLATE_PLUGINS)('vendors the templates of the installed %s unchanged', (plugin) => {
-        const source = path.join(ROOT, 'node_modules/@nera-static', plugin, 'views')
-        const vendor = path.join(ROOT, 'theme/views/vendor', plugin)
-        const templates = listFiles(source).filter((f) => f.endsWith('.pug') && path.basename(f) !== CDN_PARTIAL)
-        expect(templates).not.toEqual([])
-        expect(listFiles(vendor)).toEqual(templates)
-        for (const file of templates) {
-            expect(fs.readFileSync(path.join(vendor, file), 'utf-8'), file)
-                .toBe(fs.readFileSync(path.join(source, file), 'utf-8'))
+    it('ships every plugin\'s published views unedited, as the installed version publishes them', () => {
+        const vendor = path.join(ROOT, 'theme', 'views', 'vendor')
+        const plugins = fs.readdirSync(vendor).sort()
+        // Every plugin dependency that publishes views.
+        expect(plugins).toEqual(Object.keys(pkg.dependencies)
+            .filter((name) => name.startsWith('@nera-static/plugin-'))
+            .map((name) => name.replace('@nera-static/', ''))
+            .filter((name) => fs.existsSync(path.join(ROOT, 'node_modules', '@nera-static', name, 'views'))))
+        for (const plugin of plugins) {
+            const views = path.join(ROOT, 'node_modules', '@nera-static', plugin, 'views')
+            expect(listFiles(path.join(vendor, plugin)), plugin).toEqual(listFiles(views))
+            for (const file of listFiles(views)) {
+                expect(fs.readFileSync(path.join(vendor, plugin, file), 'utf-8'), `${plugin}/${file}`)
+                    .toBe(fs.readFileSync(path.join(views, file), 'utf-8'))
+            }
         }
     })
 
-    it('ships the contact form\'s client script unchanged', () => {
-        const source = path.join(ROOT, 'node_modules/@nera-static/plugin-contact-form/views/contact-form.js')
-        expect(fs.readFileSync(path.join(ROOT, 'theme/assets/js/contact-form.js'), 'utf-8'))
-            .toBe(fs.readFileSync(source, 'utf-8'))
+    it('ships no copy of the contact form\'s script, which every build writes to /_nera/', () => {
+        expect(listFiles(path.join(ROOT, 'theme'), ['.js'])).toEqual([])
+        expect(fs.readFileSync(path.join(ROOT, 'theme/views/vendor/plugin-contact-form/contact-form.pug'), 'utf-8'))
+            .toContain("script(src='/_nera/contact-form.js')")
     })
 })
 
 /** Parses `config/<name>.yaml`. */
 const readConfig = (name) => loadYaml(path.join(ROOT, 'config', `${name}.yaml`))
 
-/** The literal keys of every `t('…')` call in the .pug files under `dir`, outside the `skip` subfolders. */
-function literalKeys(dir, skip = []) {
-    return listFiles(dir)
-        .filter((f) => f.endsWith('.pug') && !skip.includes(f.split('/')[0]))
+/** The literal keys of every `t('…')` call in the .pug files under `dir`. */
+function literalKeys(dir) {
+    return listFiles(dir, ['.pug'])
         .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf-8').matchAll(/\bt\('([^']+)'\)/g)])
         .map((match) => match[1])
 }
@@ -211,9 +210,8 @@ describe('site config', () => {
         const keys = new Set([
             'language_name',
             ...literalKeys(path.join(ROOT, 'node_modules/@nera-static/theme-business/views')),
-            // The site's own views; vendor/ holds the plugins' templates, scanned below.
-            ...literalKeys(path.join(ROOT, 'theme/views'), ['vendor']),
-            ...TEMPLATE_PLUGINS.flatMap((plugin) => literalKeys(path.join(ROOT, 'node_modules/@nera-static', plugin, 'views'))),
+            // The site's own views and, in vendor/, the plugins' published ones.
+            ...literalKeys(path.join(ROOT, 'theme/views')),
             ...readConfig('theme').footer_links.map((link) => link.label),
             ...contactFormKeys(readConfig('contact-form')),
         ])

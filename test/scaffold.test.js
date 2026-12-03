@@ -224,7 +224,7 @@ describe('nera new --starter <this repo>', () => {
         }
         expect(contact).toContain('<a href="/privacy.html">privacy notice</a>')
         expect(contact).not.toContain('hello@example.com')
-        expect(contact).toContain('<script src="/js/contact-form.js"></script>')
+        expect(contact).toContain('<script src="/_nera/contact-form.js"></script>')
         expect(contact).toMatch(/<aside class="contact__aside">[\s\S]*<span class="address__line">Berlin<\/span>/)
     })
 
@@ -285,13 +285,13 @@ describe('nera new --starter <this repo>', () => {
             const scripts = [...page.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag)
             // The JSON-LD is data, not code: inline, no src, in every page.
             const expected = file === 'contact.html'
-                ? [LD_JSON_TAG, '<script type="application/json" data-contact-config>', '<script src="/js/contact-form.js">']
+                ? [LD_JSON_TAG, '<script type="application/json" data-contact-config>', '<script src="/_nera/contact-form.js">']
                 : [LD_JSON_TAG]
             expect(scripts, file).toEqual(expected)
             expect(page, file)
                 .not.toMatch(/<(?:link|img|source|iframe|video|audio)\b[^>]*\s(?:href|src|srcset)="(?:https?:)?\/\//i)
         }
-        expect(listFiles(pub, ['.js'])).toEqual(['js/contact-form.js'])
+        expect(listFiles(pub, ['.js'])).toEqual(['_nera/contact-form.js'])
         for (const file of listFiles(pub, ['.css'])) {
             expect(read(pub, file), file).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\/|@import/i)
         }
