@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import sharp from 'sharp'
 
@@ -65,7 +65,7 @@ describe('package.json starter contract', () => {
             'publish', 'postpublish',
         ]
         expect(Object.keys(pkg.scripts).filter((s) => lifecycle.includes(s))).toEqual([])
-        expect(Object.keys(pkg.scripts).sort()).toEqual(['lint', 'prepare', 'test'])
+        expect(Object.keys(pkg.scripts).sort()).toEqual(['lint', 'prepare', 'test', 'test:watch'])
         expect(pkg.scripts.prepare).toBe('husky')
     })
 

@@ -6,12 +6,11 @@
 //     node scripts/sample-images.js
 //
 // A seeded random generator keeps every rerun byte-identical.
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
 import sharp from 'sharp'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(import.meta.dirname, '..')
 const outDir = path.join(root, 'theme/assets/images')
 
 // 4:3, the ratio of theme-business' cards, gallery cells and hero.
@@ -90,7 +89,8 @@ function blocks(seed, palette) {
                 // A quarter circle from one corner.
                 const cx = x + (rand() < 0.5 ? 0 : size)
                 const cy = y + (rand() < 0.5 ? 0 : size)
-                shapes.push(`<clipPath id="c${row}${column}"><rect x="${x}" y="${y}" width="${size}" height="${size}"/></clipPath>`
+                shapes.push(`<clipPath id="c${row}${column}">`
+                    + `<rect x="${x}" y="${y}" width="${size}" height="${size}"/></clipPath>`
                     + `<circle cx="${cx}" cy="${cy}" r="${size}" fill="${fill}" clip-path="url(#c${row}${column})"/>`)
             } else if (kind === 1) {
                 shapes.push(`<circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size * 0.32}" fill="${fill}"/>`)
@@ -112,10 +112,12 @@ function orbits(seed, palette) {
     const shapes = [`<circle cx="${cx}" cy="${cy}" r="${HEIGHT * 0.22}" fill="${palette[1]}"/>`]
     for (let ring = 1; ring <= 5; ring++) {
         const r = HEIGHT * (0.22 + ring * 0.11)
-        shapes.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[2]}" stroke-width="${4 + ring * 2}"/>`)
+        shapes.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette[2]}"`
+            + ` stroke-width="${4 + ring * 2}"/>`)
         const angle = rand() * Math.PI * 2
         const satellite = palette[3 + (ring % (palette.length - 3))]
-        shapes.push(`<circle cx="${(cx + r * Math.cos(angle)).toFixed(1)}" cy="${(cy + r * Math.sin(angle)).toFixed(1)}" r="${18 + rand() * 40}" fill="${satellite}"/>`)
+        const [sx, sy] = [(cx + r * Math.cos(angle)).toFixed(1), (cy + r * Math.sin(angle)).toFixed(1)]
+        shapes.push(`<circle cx="${sx}" cy="${sy}" r="${18 + rand() * 40}" fill="${satellite}"/>`)
     }
     return svg(palette[0], shapes)
 }
@@ -124,10 +126,13 @@ function orbits(seed, palette) {
 function hero() {
     return svg(cream, [
         `<rect x="0" y="${HEIGHT * 0.62}" width="${WIDTH}" height="${HEIGHT * 0.38}" fill="${surface}"/>`,
-        `<path d="M0,${HEIGHT * 0.78} C${WIDTH * 0.3},${HEIGHT * 0.66} ${WIDTH * 0.6},${HEIGHT * 0.92} ${WIDTH},${HEIGHT * 0.74} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z" fill="${sand}"/>`,
+        `<path d="M0,${HEIGHT * 0.78} C${WIDTH * 0.3},${HEIGHT * 0.66} ${WIDTH * 0.6},${HEIGHT * 0.92}`
+            + ` ${WIDTH},${HEIGHT * 0.74} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z" fill="${sand}"/>`,
         `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.27}" fill="${rust}"/>`,
-        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.36}" fill="none" stroke="${ochre}" stroke-width="10"/>`,
-        `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.2}" width="${WIDTH * 0.2}" height="${HEIGHT * 0.52}" fill="${teal}"/>`,
+        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.36}" fill="none" stroke="${ochre}"`
+            + ' stroke-width="10"/>',
+        `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.2}" width="${WIDTH * 0.2}" height="${HEIGHT * 0.52}"`
+            + ` fill="${teal}"/>`,
         `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.72}" width="${WIDTH * 0.76}" height="12" fill="${brown}"/>`,
     ])
 }
