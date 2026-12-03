@@ -1,6 +1,6 @@
 # The form has no backend: on submit the client script
-# (theme/assets/js/contact-form.js) opens the visitor's own mail client with
-# the message filled in. Every text is a translation key (config/app.yaml).
+# (/_nera/contact-form.js, which every build writes) opens the visitor's own
+# mail client with the message filled in. Every text is a translation key (config/app.yaml).
 #
 # A placeholder: replace it with your own address before you deploy. It is
 # never printed as readable text.

@@ -7,8 +7,8 @@
 
 A ready-to-edit portfolio for a designer or illustrator, built with the
 [Nera](https://github.com/seebaermichi/nera) static site generator on
-[`@nera-static/theme-business`](https://www.npmjs.com/package/@nera-static/theme-business):
-home with a hero image, a projects index with one image card per project,
+[`@nera-static/theme-business`](https://www.npmjs.com/package/@nera-static/theme-business)
+2.x: home with a hero image, a projects index with one image card per project,
 three projects with captioned image galleries, about, a contact form,
 navigation, responsive images, social links, a sitemap, schema.org structured
 data and imprint and privacy placeholders. One small script for the contact
@@ -46,8 +46,9 @@ pages never name the person or studio, so `--name` renames the whole site.
   `config/plugin-order.yaml` runs that plugin last
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
 - `theme/views/vendor/`: the plugins' published templates
-- `theme/assets/js/contact-form.js`: the contact form's script, which opens
-  the visitor's own mail program (the form has no backend)
+- the contact form's script, which opens the visitor's own mail program (the
+  form has no backend): plugin-contact-form writes it to
+  `/_nera/contact-form.js` on every build, and its template loads it from there
 - `theme/assets/images/`: the hero and three images per project
 - plugins: contact-form, images, navigation, social-media-links, sitemap,
   structured-data
@@ -93,6 +94,18 @@ Replace the copied `de:` entry in `config/app.yaml` with:
 ```
 
 The pages themselves stay English: translate their copy by hand.
+
+## Development
+
+```bash
+npx vitest run                  # scaffolds sites from this repo and builds them with the real CLI
+npm run lint                    # nera-stan: code, Pug and structure
+node scripts/sample-images.js   # renders the sample images again, byte for byte
+```
+
+The published templates in `theme/views/vendor/` are the installed plugins'
+own, unedited; a test fails when a plugin update changes one, until it is
+published again (`npx nera-<name> --force`).
 
 ## Requirements
 

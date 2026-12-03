@@ -163,6 +163,13 @@ describe('theme folder', () => {
         expect(listFiles(path.join(ROOT, 'theme'), ['.js'])).toEqual([])
         expect(fs.readFileSync(path.join(ROOT, 'theme/views/vendor/plugin-contact-form/contact-form.pug'), 'utf-8'))
             .toContain("script(src='/_nera/contact-form.js')")
+        // Nor does any starter file point at the old copy.
+        for (const dir of ['config', 'pages', 'theme']) {
+            for (const file of listFiles(path.join(ROOT, dir), ['.md', '.pug', '.yaml'])) {
+                expect(fs.readFileSync(path.join(ROOT, dir, file), 'utf-8'), `${dir}/${file}`)
+                    .not.toMatch(/(?<!_nera)\/js\/contact-form\.js/)
+            }
+        }
     })
 })
 

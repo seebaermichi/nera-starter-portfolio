@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-03
+
+A new site gets `@nera-static/theme-business` 2 and the current majors of the plugins. It looks and reads the same as one from 1.1.0. A site made from an earlier version is not affected: a starter has no update path (to move such a site to the new majors, follow the Migration sections of theme-business 2.0.0 and of the plugins named below).
+
+### Changed
+
+-   `@nera-static/theme-business` ^2.0.0 (was ^1.0.2), `@nera-static/plugin-contact-form` ^2.0.0 (was ^1.1.1), `@nera-static/plugin-social-media-links` ^3.0.0 (was ^2.3.0) and `@nera-static/plugin-structured-data` ^2.0.0 (was ^1.1.0). The other plugins are raised to their current releases: `plugin-images` ^1.1.0, `plugin-navigation` ^3.2.0, `plugin-sitemap` ^1.2.0.
+-   The contact form's script comes from plugin-contact-form, which copies it to `public/_nera/contact-form.js` on every build: the form's template loads `/_nera/contact-form.js` (was `/js/contact-form.js`), so a site always runs the script of the plugin version it has installed. The comment in `config/contact-form.yaml` and the README name the new place.
+-   The published templates in `theme/views/vendor/` are those of the plugin versions above (plugin-contact-form, plugin-navigation, plugin-social-media-links and plugin-structured-data changed, in formatting, comments and the script path; the rendered pages are otherwise the same).
+-   Internal: `npm run lint` runs `nera-stan`, the tests use `@nera-static/test-utils`, and `npm test` runs the suite once (`npm run test:watch` watches). `scripts/sample-images.js` (not in the package) wraps its long lines and still renders the same images. The README has a Development section.
+
+### Removed
+
+-   `theme/assets/js/contact-form.js`, the copy of plugin-contact-form 1.x's script.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added
