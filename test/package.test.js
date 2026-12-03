@@ -1,15 +1,14 @@
-import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parse } from 'yaml'
 import sharp from 'sharp'
+import { describe, expect, it } from 'vitest'
+import { listFiles, loadYaml, parseYaml } from '@nera-static/test-utils'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = path.resolve(import.meta.dirname, '..')
 
 /** Parses the `package.json` under `dir`, relative to the package root. */
 function readPackage(dir = '.') {
-    return JSON.parse(fs.readFileSync(path.join(root, dir, 'package.json'), 'utf-8'))
+    return JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'package.json'), 'utf-8'))
 }
 
 const pkg = readPackage()
@@ -106,18 +105,10 @@ const GALLERY_SIZES = '(min-width: 76.5em) 17.2em, (min-width: 64em) 25vw, (min-
 // plugin-social-media-links' icon partial, which loads Font Awesome from a CDN.
 const CDN_PARTIAL = 'fontawesome-cdn-link.pug'
 
-/** Lists the files under `dir` as paths relative to it, sorted. */
-function listFiles(dir) {
-    return fs.readdirSync(dir, { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile())
-        .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
-        .sort()
-}
-
 describe('theme folder', () => {
     it('ships none of the scaffold-default views, which would shadow the theme', () => {
         for (const file of ['theme/views/layouts/layout.pug', 'theme/views/pages/default.pug']) {
-            expect(fs.existsSync(path.join(root, file)), file).toBe(false)
+            expect(fs.existsSync(path.join(ROOT, file)), file).toBe(false)
         }
     })
 
@@ -132,13 +123,13 @@ describe('theme folder', () => {
         }
         expect(Object.keys(includes)).toEqual(SEAMS)
         for (const seam of SEAMS) {
-            const file = path.join(root, 'theme/views/partials', `${seam}.pug`)
+            const file = path.join(ROOT, 'theme/views/partials', `${seam}.pug`)
             expect(fs.readFileSync(file, 'utf-8'), seam).toMatch(new RegExp(`^include ${includes[seam]}$`, 'm'))
         }
     })
 
     it('reads the card and hero images from the `image` frontmatter key plugin-images resolves', () => {
-        const partial = (seam) => fs.readFileSync(path.join(root, 'theme/views/partials', `${seam}.pug`), 'utf-8')
+        const partial = (seam) => fs.readFileSync(path.join(ROOT, 'theme/views/partials', `${seam}.pug`), 'utf-8')
         expect(partial('card-media')).toContain('item.meta.images.image')
         expect(partial('hero-media')).toContain('meta.images.image')
         expect(partial('hero-media')).toContain('loading: \'eager\'')
@@ -146,19 +137,19 @@ describe('theme folder', () => {
     })
 
     it('sizes the card and hero images to the theme\'s grid, not the gallery\'s config value', () => {
-        const partial = (seam) => fs.readFileSync(path.join(root, 'theme/views/partials', `${seam}.pug`), 'utf-8')
+        const partial = (seam) => fs.readFileSync(path.join(ROOT, 'theme/views/partials', `${seam}.pug`), 'utf-8')
         expect(partial('card-media')).toContain(`sizes: '${CARD_SIZES}'`)
         expect(partial('hero-media')).toContain(`sizes: '${HERO_SIZES}'`)
         expect(readConfig('images').sizes).toBe(GALLERY_SIZES)
     })
 
     it('ships no CDN partial', () => {
-        expect(listFiles(path.join(root, 'theme')).filter((f) => path.basename(f) === CDN_PARTIAL)).toEqual([])
+        expect(listFiles(path.join(ROOT, 'theme')).filter((f) => path.basename(f) === CDN_PARTIAL)).toEqual([])
     })
 
     it.each(TEMPLATE_PLUGINS)('vendors the templates of the installed %s unchanged', (plugin) => {
-        const source = path.join(root, 'node_modules/@nera-static', plugin, 'views')
-        const vendor = path.join(root, 'theme/views/vendor', plugin)
+        const source = path.join(ROOT, 'node_modules/@nera-static', plugin, 'views')
+        const vendor = path.join(ROOT, 'theme/views/vendor', plugin)
         const templates = listFiles(source).filter((f) => f.endsWith('.pug') && path.basename(f) !== CDN_PARTIAL)
         expect(templates).not.toEqual([])
         expect(listFiles(vendor)).toEqual(templates)
@@ -169,21 +160,19 @@ describe('theme folder', () => {
     })
 
     it('ships the contact form\'s client script unchanged', () => {
-        const source = path.join(root, 'node_modules/@nera-static/plugin-contact-form/views/contact-form.js')
-        expect(fs.readFileSync(path.join(root, 'theme/assets/js/contact-form.js'), 'utf-8'))
+        const source = path.join(ROOT, 'node_modules/@nera-static/plugin-contact-form/views/contact-form.js')
+        expect(fs.readFileSync(path.join(ROOT, 'theme/assets/js/contact-form.js'), 'utf-8'))
             .toBe(fs.readFileSync(source, 'utf-8'))
     })
 })
 
 /** Parses `config/<name>.yaml`. */
-function readConfig(name) {
-    return parse(fs.readFileSync(path.join(root, 'config', `${name}.yaml`), 'utf-8'))
-}
+const readConfig = (name) => loadYaml(path.join(ROOT, 'config', `${name}.yaml`))
 
 /** The literal keys of every `t('…')` call in the .pug files under `dir`, outside the `skip` subfolders. */
 function literalKeys(dir, skip = []) {
     return listFiles(dir)
-        .filter((f) => f.endsWith('.pug') && !skip.includes(f.split(path.sep)[0]))
+        .filter((f) => f.endsWith('.pug') && !skip.includes(f.split('/')[0]))
         .flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf-8').matchAll(/\bt\('([^']+)'\)/g)])
         .map((match) => match[1])
 }
@@ -202,8 +191,8 @@ function contactFormKeys(config) {
 }
 
 describe('site config', () => {
-    const appYaml = fs.readFileSync(path.join(root, 'config/app.yaml'), 'utf-8')
-    const app = parse(appYaml)
+    const appYaml = fs.readFileSync(path.join(ROOT, 'config/app.yaml'), 'utf-8')
+    const app = parseYaml(appYaml)
 
     it('keeps the lines `nera new --name/--lang` edit, the theme, the origin and a translations entry', () => {
         // setAppValue and addLangTranslations in nera-cli/src/scaffold.js are line-based.
@@ -221,10 +210,10 @@ describe('site config', () => {
     it('translates every theme, plugin, seam-override and footer-link key', () => {
         const keys = new Set([
             'language_name',
-            ...literalKeys(path.join(root, 'node_modules/@nera-static/theme-business/views')),
+            ...literalKeys(path.join(ROOT, 'node_modules/@nera-static/theme-business/views')),
             // The site's own views; vendor/ holds the plugins' templates, scanned below.
-            ...literalKeys(path.join(root, 'theme/views'), ['vendor']),
-            ...TEMPLATE_PLUGINS.flatMap((plugin) => literalKeys(path.join(root, 'node_modules/@nera-static', plugin, 'views'))),
+            ...literalKeys(path.join(ROOT, 'theme/views'), ['vendor']),
+            ...TEMPLATE_PLUGINS.flatMap((plugin) => literalKeys(path.join(ROOT, 'node_modules/@nera-static', plugin, 'views'))),
             ...readConfig('theme').footer_links.map((link) => link.label),
             ...contactFormKeys(readConfig('contact-form')),
         ])
@@ -284,7 +273,7 @@ describe('site config', () => {
             same_as: readConfig('social-media-links').social_media_links.map((link) => link.href),
         })
         // theme/assets/ is committed and copied into public/, so the image is there after a build.
-        expect(fs.existsSync(path.join(root, 'theme/assets', entity.image))).toBe(true)
+        expect(fs.existsSync(path.join(ROOT, 'theme/assets', entity.image))).toBe(true)
     })
 
     it('leaves the entity\'s name to `name` in config/app.yaml, which `nera new --name` sets', () => {
@@ -293,7 +282,7 @@ describe('site config', () => {
 })
 
 // The sample images scripts/sample-images.js renders (plan D2).
-const IMAGES_DIR = path.join(root, 'theme/assets/images')
+const IMAGES_DIR = path.join(ROOT, 'theme/assets/images')
 
 // What plugin-images names its variants (`<base>-<hash8>-<width>.<ext>`), plus
 // the usual hand-made `-800w` / `@2x` suffixes: the starter ships originals only.
@@ -310,8 +299,8 @@ describe('sample images', () => {
 
     it('ships originals only, no resized variants and no image cache', () => {
         expect(images.filter((file) => VARIANT_NAME.test(file))).toEqual([])
-        expect(fs.existsSync(path.join(root, '.nera-cache'))).toBe(false)
-        expect(listFiles(path.join(root, 'theme')).filter((f) => f.split(path.sep).includes('.nera-cache'))).toEqual([])
+        expect(fs.existsSync(path.join(ROOT, '.nera-cache'))).toBe(false)
+        expect(listFiles(path.join(ROOT, 'theme')).filter((f) => f.split('/').includes('.nera-cache'))).toEqual([])
     })
 
     it.each(images)('%s is at most 100 KB and wide enough for plugin-images to scale down', async (file) => {
