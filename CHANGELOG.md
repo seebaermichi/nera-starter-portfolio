@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+-   `@nera-static/theme-business` ^3.0.0 (was ^2.0.0): a new site gets the theme's "Plain" look, black on white with hairlines, instead of "Crust".
 -   The ten sample images in `theme/assets/images/` are drawn in the neutral palette of theme-business' "Plain" look: white, the light greys of its surface and border, two mid-greys, its muted grey and its near-black text colour, with no colour accent (were Crust's cream, sand, ochre, rust, umber, brown, sage and teal). The compositions are the same, and the alt texts, the Tides lead and card text and the home page's palette sentence describe the greys. A site made from an earlier version keeps its images.
 
 ## [1.2.0] - 2026-12-03

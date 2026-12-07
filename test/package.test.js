@@ -44,13 +44,13 @@ describe('package.json starter contract', () => {
         expect(pkg.optionalDependencies).toBeUndefined()
     })
 
-    it('uses theme-business 2 and plugins that satisfy its peer ranges', () => {
+    it('uses theme-business 3 and plugins that satisfy its peer ranges', () => {
         // A caret range stays in the major of its floor.
         const satisfies = (range, floor) => {
             const version = range.slice(1)
             return version.split('.')[0] === floor.split('.')[0] && satisfiesFloor(version, floor)
         }
-        expect(satisfies(pkg.dependencies['@nera-static/theme-business'], '2.0.0')).toBe(true)
+        expect(satisfies(pkg.dependencies['@nera-static/theme-business'], '3.0.0')).toBe(true)
         const peers = Object.entries(readPackage('node_modules/@nera-static/theme-business').peerDependencies)
         expect(peers.length).toBeGreaterThan(0)
         for (const [name, range] of peers) {
