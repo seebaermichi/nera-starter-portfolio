@@ -168,7 +168,7 @@ describe('nera new --starter <this repo>', () => {
         expect(hero).not.toBeNull()
         expect(hero[0]).toContain('<picture>')
         expect(hero[0]).toMatch(/<img class="hero__image" src="\/_img\/hero-[0-9a-f]{8}-\d+\.jpg"/)
-        expect(hero[0]).toContain('alt="A rust-red disc inside a thin ochre ring beside a teal block, above sand-coloured waves"')
+        expect(hero[0]).toContain('alt="A black disc inside a thin grey ring beside a dark grey block, above pale grey waves"')
         expect(hero[0]).toContain('loading="eager"')
         expect(sizesOf(hero[0])).toEqual(Array(3).fill(seamSizes('hero-media')))
         // The hero is the home's only image, so nothing on it loads lazily.

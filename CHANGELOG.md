@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-07
+
+### Changed
+
+-   The ten sample images in `theme/assets/images/` are drawn in the neutral palette of theme-business' "Plain" look: white, the light greys of its surface and border, two mid-greys, its muted grey and its near-black text colour, with no colour accent (were Crust's cream, sand, ochre, rust, umber, brown, sage and teal). The compositions are the same, and the alt texts, the Tides lead and card text and the home page's palette sentence describe the greys. A site made from an earlier version keeps its images.
+
 ## [1.2.0] - 2026-12-03
 
 A new site gets `@nera-static/theme-business` 2 and the current majors of the plugins. It looks and reads the same as one from 1.1.0. A site made from an earlier version is not affected: a starter has no update path (to move such a site to the new majors, follow the Migration sections of theme-business 2.0.0 and of the plugins named below).

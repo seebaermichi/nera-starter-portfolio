@@ -17,20 +17,18 @@ const outDir = path.join(root, 'theme/assets/images')
 const WIDTH = 1600
 const HEIGHT = 1200
 
-// The theme's "Crust" colours (theme-business assets/css/theme.css), plus an
-// ochre and a sage that sit between them.
+// The neutral tokens of theme-business' "Plain" look (assets/css/theme.css):
+// white, surface, border, muted and text, plus two mid-greys between them.
 const COLORS = {
-    cream: '#fbf2e3',
-    surface: '#f1e0c3',
-    sand: '#dcc6a3',
-    ochre: '#c98a2b',
-    rust: '#a1400f',
-    umber: '#6e4b2e',
-    brown: '#3b2314',
-    sage: '#7a8b6f',
-    teal: '#1c5f74',
+    white: '#fff',
+    paper: '#f5f5f4',
+    line: '#e4e4e2',
+    mist: '#c8c8c5',
+    stone: '#9b9b98',
+    muted: '#676767',
+    ink: '#141414',
 }
-const { cream, surface, sand, ochre, rust, umber, brown, sage, teal } = COLORS
+const { white, paper, line, mist, stone, muted, ink } = COLORS
 
 /** A small seeded PRNG (mulberry32), so the compositions never change between runs. */
 function random(seed) {
@@ -124,31 +122,31 @@ function orbits(seed, palette) {
 
 /** "Hero": the three series in one composition — a band, a disc and a block. */
 function hero() {
-    return svg(cream, [
-        `<rect x="0" y="${HEIGHT * 0.62}" width="${WIDTH}" height="${HEIGHT * 0.38}" fill="${surface}"/>`,
+    return svg(white, [
+        `<rect x="0" y="${HEIGHT * 0.62}" width="${WIDTH}" height="${HEIGHT * 0.38}" fill="${paper}"/>`,
         `<path d="M0,${HEIGHT * 0.78} C${WIDTH * 0.3},${HEIGHT * 0.66} ${WIDTH * 0.6},${HEIGHT * 0.92}`
-            + ` ${WIDTH},${HEIGHT * 0.74} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z" fill="${sand}"/>`,
-        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.27}" fill="${rust}"/>`,
-        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.36}" fill="none" stroke="${ochre}"`
+            + ` ${WIDTH},${HEIGHT * 0.74} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z" fill="${line}"/>`,
+        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.27}" fill="${ink}"/>`,
+        `<circle cx="${WIDTH * 0.62}" cy="${HEIGHT * 0.42}" r="${HEIGHT * 0.36}" fill="none" stroke="${stone}"`
             + ' stroke-width="10"/>',
         `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.2}" width="${WIDTH * 0.2}" height="${HEIGHT * 0.52}"`
-            + ` fill="${teal}"/>`,
-        `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.72}" width="${WIDTH * 0.76}" height="12" fill="${brown}"/>`,
+            + ` fill="${muted}"/>`,
+        `<rect x="${WIDTH * 0.12}" y="${HEIGHT * 0.72}" width="${WIDTH * 0.76}" height="12" fill="${ink}"/>`,
     ])
 }
 
 // file name → SVG: the home page's hero, and three per sample project (one series each).
 const IMAGES = {
     'hero.jpg': hero(),
-    'tides-1.jpg': tides(11, [cream, sand, ochre, rust, brown]),
-    'tides-2.jpg': tides(12, [surface, sage, teal, umber]),
-    'tides-3.jpg': tides(13, [sand, cream, rust, teal, brown]),
-    'blocks-1.jpg': blocks(21, [cream, rust, teal, ochre, brown]),
-    'blocks-2.jpg': blocks(22, [surface, sage, umber, rust]),
-    'blocks-3.jpg': blocks(23, [brown, ochre, cream, teal]),
-    'orbits-1.jpg': orbits(31, [cream, rust, sand, teal, brown]),
-    'orbits-2.jpg': orbits(32, [teal, ochre, sage, cream, rust]),
-    'orbits-3.jpg': orbits(33, [surface, umber, ochre, rust, sage]),
+    'tides-1.jpg': tides(11, [white, line, mist, muted, ink]),
+    'tides-2.jpg': tides(12, [paper, line, stone, ink]),
+    'tides-3.jpg': tides(13, [line, white, stone, muted, ink]),
+    'blocks-1.jpg': blocks(21, [white, ink, stone, line, muted]),
+    'blocks-2.jpg': blocks(22, [paper, mist, muted, ink]),
+    'blocks-3.jpg': blocks(23, [ink, stone, white, muted]),
+    'orbits-1.jpg': orbits(31, [white, ink, mist, stone, muted]),
+    'orbits-2.jpg': orbits(32, [ink, mist, stone, white, line]),
+    'orbits-3.jpg': orbits(33, [paper, muted, mist, ink, stone]),
 }
 
 fs.mkdirSync(outDir, { recursive: true })

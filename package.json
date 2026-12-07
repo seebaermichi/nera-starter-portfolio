@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/starter-portfolio",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "A ready-to-edit Nera portfolio for a designer on @nera-static/theme-business: home, projects with image galleries, about, a contact form, navigation, responsive images, social links, a sitemap, schema.org structured data and imprint and privacy placeholders. One small script for the contact form.",
     "type": "module",
     "scripts": {
