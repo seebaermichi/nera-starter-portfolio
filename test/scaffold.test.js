@@ -45,6 +45,15 @@ function main(site, file) {
     return match[0]
 }
 
+// Build the site with the CLI and read what it published: every file below
+// public/ → its bytes.
+async function publishedFiles(site) {
+    const { code, stdout, stderr } = await nera(site, ['build'])
+    expect(code, `${stdout}\n${stderr}`).toBe(0)
+    const pub = path.join(site, 'public')
+    return new Map(listFiles(pub).map((file) => [file, fs.readFileSync(path.join(pub, file))]))
+}
+
 describe('the sample pages', () => {
     const pagesDir = path.join(ROOT, 'pages')
     const files = listFiles(pagesDir)
@@ -324,6 +333,25 @@ describe('nera new --starter <this repo>', () => {
         for (const file of files) {
             expect(fs.readFileSync(path.join(site, file)).equals(fs.readFileSync(path.join(ROOT, file))), file)
                 .toBe(true)
+        }
+    })
+
+    it('publishes the same files, byte for byte, without config/cms.yaml, which only Nera Pro reads', async () => {
+        const file = path.join(site, 'config', 'cms.yaml')
+        const schema = fs.readFileSync(file)
+        const withSchema = await publishedFiles(site)
+        fs.rmSync(file)
+        try {
+            const without = await publishedFiles(site)
+            expect(fs.existsSync(file), 'the build must not bring the file back').toBe(false)
+            expect([...without.keys()]).toEqual([...withSchema.keys()])
+            expect([...without.keys()]).toEqual(expect.arrayContaining([...PAGES, 'sitemap.xml']))
+            // Names, not buffers: a failure lists the files that differ.
+            expect([...without].filter(([name, bytes]) => !bytes.equals(withSchema.get(name))).map(([name]) => name))
+                .toEqual([])
+        } finally {
+            // The other tests read the same site.
+            fs.writeFileSync(file, schema)
         }
     })
 

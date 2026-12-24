@@ -8,7 +8,7 @@
 A ready-to-edit portfolio for a designer or illustrator, built with the
 [Nera](https://github.com/seebaermichi/nera) static site generator on
 [`@nera-static/theme-business`](https://www.npmjs.com/package/@nera-static/theme-business)
-2.x: home with a hero image, a projects index with one image card per project,
+3.x: home with a hero image, a projects index with one image card per project,
 three projects with captioned image galleries, about, a contact form,
 navigation, responsive images, social links, a sitemap, schema.org structured
 data and imprint and privacy placeholders. One small script for the contact
@@ -44,6 +44,9 @@ pages never name the person or studio, so `--name` renames the whole site.
 - `config/structured-data.yaml`: the studio as a schema.org
   `ProfessionalService`, written as JSON-LD into the `<head>` of every page;
   `config/plugin-order.yaml` runs that plugin last
+- `config/cms.yaml`: the editing schema for Nera Pro (format `version: 1`;
+  labels, help texts and field types per page type, including `facts` and
+  `cards`, and `projects` as the folder a new project goes to); Nera ignores it
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
 - `theme/views/vendor/`: the plugins' published templates
 - the contact form's script, which opens the visitor's own mail program (the

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+-   `config/cms.yaml`, the editing schema Nera Pro reads (format `version: 1`, Nera Pro 1.42.0 and later): one entry per page type, keyed by its layout (`pages/home.pug`, `pages/default.pug`, `pages/contact.pug`, `pages/list.pug`, `pages/gallery.pug`), with a label and, per field, a label, a help text where useful and a `type` where the value alone would mislead; `facts` and `cards` name their entries' keys. A page on `pages/gallery.pug` is a "Project", Nera Pro puts a new one into `projects` (`folder`), and the help of its `image` says how the gallery's pictures are written in the text.
+
+Nera ignores the file: a site builds the same `public/` with and without it. A site made from an earlier version does not change: a starter has no update path.
+
+### Fixed
+
+-   README: the starter is on theme-business 3.x (it still said 2.x).
+
 ## [1.3.0] - 2026-12-07
 
 ### Changed
