@@ -4,6 +4,7 @@ import { describe, expect, inject, it } from 'vitest'
 import {
     expectCleanBuild, frontmatter, jsonLd, listFiles, loadYaml, nera, parseYaml, readPublic, STRICT_VALIDATE, tempDir,
 } from '@nera-static/test-utils'
+import { expectSameBuildWithout } from '@nera-static/test-utils/cms'
 import { NEW_NAME } from './global-setup.js'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -43,15 +44,6 @@ function main(site, file) {
     const match = readPublic(site, file).match(/<main\b[\s\S]*?<\/main>/)
     expect(match, file).not.toBeNull()
     return match[0]
-}
-
-// Build the site with the CLI and read what it published: every file below
-// public/ → its bytes.
-async function publishedFiles(site) {
-    const { code, stdout, stderr } = await nera(site, ['build'])
-    expect(code, `${stdout}\n${stderr}`).toBe(0)
-    const pub = path.join(site, 'public')
-    return new Map(listFiles(pub).map((file) => [file, fs.readFileSync(path.join(pub, file))]))
 }
 
 describe('the sample pages', () => {
@@ -337,22 +329,8 @@ describe('nera new --starter <this repo>', () => {
     })
 
     it('publishes the same files, byte for byte, without config/cms.yaml, which only Nera Pro reads', async () => {
-        const file = path.join(site, 'config', 'cms.yaml')
-        const schema = fs.readFileSync(file)
-        const withSchema = await publishedFiles(site)
-        fs.rmSync(file)
-        try {
-            const without = await publishedFiles(site)
-            expect(fs.existsSync(file), 'the build must not bring the file back').toBe(false)
-            expect([...without.keys()]).toEqual([...withSchema.keys()])
-            expect([...without.keys()]).toEqual(expect.arrayContaining([...PAGES, 'sitemap.xml']))
-            // Names, not buffers: a failure lists the files that differ.
-            expect([...without].filter(([name, bytes]) => !bytes.equals(withSchema.get(name))).map(([name]) => name))
-                .toEqual([])
-        } finally {
-            // The other tests read the same site.
-            fs.writeFileSync(file, schema)
-        }
+        const published = await expectSameBuildWithout(site, 'config/cms.yaml')
+        expect(published).toEqual(expect.arrayContaining([...PAGES, 'sitemap.xml']))
     })
 
     it('leaves out the scaffold\'s nera:scaffold-default views', () => {
