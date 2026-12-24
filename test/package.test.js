@@ -99,9 +99,9 @@ const SEAMS = ['hero-media', 'card-media', 'contact-form', 'nav-main', 'footer-e
 
 // The `sizes` derived from theme-business' assets/css/theme.css: the
 // `.cards` grid, the `.hero__inner` columns and the `.gallery` grid.
-const CARD_SIZES = '(min-width: 76em) 17.2em, (min-width: 57.4em) 34vw, (min-width: 38.8em) 50vw, 100vw'
-const HERO_SIZES = '(min-width: 76.5em) 34.9em, (min-width: 48em) 51vw, 100vw'
-const GALLERY_SIZES = '(min-width: 76.5em) 17.2em, (min-width: 64em) 25vw, (min-width: 48em) 34vw, 50vw'
+const CARD_SIZES = '(min-width: 68em) 20.6em, (min-width: 58.5em) 31vw, (min-width: 39.9em) 46vw, 100vw'
+const HERO_SIZES = '(min-width: 68em) 27.3em, (min-width: 48em) 41vw, 100vw'
+const GALLERY_SIZES = '(min-width: 68em) 15.1em, (min-width: 64em) 23vw, (min-width: 48em) 31vw, 46vw'
 
 describe('theme folder', () => {
     it('ships none of the scaffold-default views, which would shadow the theme', () => {
@@ -139,6 +139,20 @@ describe('theme folder', () => {
         expect(partial('card-media')).toContain(`sizes: '${CARD_SIZES}'`)
         expect(partial('hero-media')).toContain(`sizes: '${HERO_SIZES}'`)
         expect(readConfig('images').sizes).toBe(GALLERY_SIZES)
+    })
+
+    it('derives those sizes from the grid the installed theme still has', () => {
+        const theme = path.join(ROOT, 'node_modules/@nera-static/theme-business')
+        const { size } = loadYaml(path.join(theme, 'config/theme.yaml')).tokens
+        expect(size).toMatchObject({ base: '1.0625rem', width: '64rem', space: '1.5rem' })
+        const css = fs.readFileSync(path.join(theme, 'assets/css/theme.css'), 'utf-8')
+        // Every column layout of the three grids, in source order.
+        const columns = (selector) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+            .filter(([, selectors]) => selectors.trim().split('\n').at(-1).trim() === selector)
+            .flatMap(([, , body]) => body.match(/(?<=grid-template-columns: )[^;]+/g) ?? [])
+        expect(columns('.hero__inner:has(> .hero__media:not(:empty))')).toEqual(['minmax(0, 1.2fr) minmax(0, 1fr)'])
+        expect(columns('.cards')).toEqual(['repeat(auto-fill, minmax(min(100%, 16rem), 1fr))'])
+        expect(columns('.gallery')).toEqual([2, 3, 4].map((count) => `repeat(${count}, minmax(0, 1fr))`))
     })
 
     it('ships every plugin\'s published views unedited, as the installed version publishes them', () => {

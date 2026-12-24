@@ -16,6 +16,7 @@ Nera ignores the file: a site builds the same `public/` with and without it. A s
 ### Fixed
 
 -   README: the starter is on theme-business 3.x (it still said 2.x).
+-   The `sizes` of the hero, the project cards and the gallery images (`theme/views/partials/hero-media.pug`, `theme/views/partials/card-media.pug`, `config/images.yaml`) follow the grid of theme-business 3: a 64rem container, hero columns of 1.2fr and 1fr, a 4:3 hero frame. They still described theme-business 2's wider one, so a browser could load a larger image than it shows.
 
 ## [1.3.0] - 2026-12-07
 

@@ -8,7 +8,9 @@ og: false
 frontmatter_keys: [image]
 # The `sizes` of every Markdown image. Only the gallery pages carry them here,
 # so it follows theme-business' `.gallery` grid (assets/css/theme.css): 2
-# columns, 3 from 48em, 4 from 64em, in a 72rem container with 1.5rem padding
-# (rem 17px, `em` 16px by default), capped at 17.14em from 76.5em. An image you
-# add to any other page takes `?sizes=100vw` (or its own width) in its URL.
-sizes: '(min-width: 76.5em) 17.2em, (min-width: 64em) 25vw, (min-width: 48em) 34vw, 50vw'
+# columns, 3 from 48em, 4 from 64em, in a 64rem container with 1.5rem padding
+# (rem 17px, `em` 16px by default), at most 15.01em each from 68em, where the
+# container is full. An image you add to any other page takes `?sizes=100vw`
+# (or its own width) in its URL. Recompute it when you change the theme's
+# `size` tokens.
+sizes: '(min-width: 68em) 15.1em, (min-width: 64em) 23vw, (min-width: 48em) 31vw, 46vw'

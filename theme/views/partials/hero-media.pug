@@ -3,14 +3,15 @@
 //-
 //- `sizes` follows theme-business' `.hero__inner` (assets/css/theme.css):
 //- full width below 48em; from 48em the media sits in the `1fr` column of
-//- `1.1fr 1fr` with a 4.5rem gap, in a 72rem container with 1.5rem padding
-//- (rem 17px, `em` 16px by default), at most 32.63em wide. Its 5:4 frame
-//- crops a 4:3 image at the sides, so the image is drawn 16/15 as wide:
-//- 51vw, at most 34.9em. Its own value, not `sizes` in config/images.yaml.
+//- `1.2fr 1fr` with a 4.5rem gap, in a 64rem container with 1.5rem padding
+//- (rem 17px, `em` 16px by default). Its frame is 4:3 like the image. So it
+//- is at most 41vw wide, and 27.29em from 68em, where the container is full.
+//- Its own value, not `sizes` in config/images.yaml. Recompute it when you
+//- change the theme's `--theme-size-*` tokens.
 include /vendor/plugin-images/picture
 +picture(meta.images && meta.images.image, {
     alt: meta.image_alt,
     class: 'hero__image',
     loading: 'eager',
-    sizes: '(min-width: 76.5em) 34.9em, (min-width: 48em) 51vw, 100vw',
+    sizes: '(min-width: 68em) 27.3em, (min-width: 48em) 41vw, 100vw',
 })

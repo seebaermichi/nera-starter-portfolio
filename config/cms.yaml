@@ -15,7 +15,7 @@ page_types:
             title: { label: Title, help: Shown in the browser tab and in search results. The headline on the page is the title in the hero }
             description: { label: Description, help: One or two sentences for search results }
             hero: { label: Hero, help: "The headline, the text under it and up to two buttons. Edit it in the page's file" }
-            image: { label: Hero image, type: string, help: "A path such as /images/hero.jpg; ?ratio=4:3 at its end crops the picture" }
+            image: { label: Hero image, type: string, help: A path such as /images/hero.jpg }
             image_alt: { label: Image description, type: string, help: "What the picture shows, for people who cannot see it" }
             facts:
                 label: Facts
