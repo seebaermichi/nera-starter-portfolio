@@ -21,4 +21,4 @@ entity:
         addressCountry: Germany
     # Your profiles, as in config/social-media-links.yaml.
     same_as:
-        - https://example.com/@your-name
+        - https://example.org/@your-name

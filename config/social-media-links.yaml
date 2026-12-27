@@ -5,4 +5,4 @@ open_in_new_tab: false
 # plain text or an inline SVG (`icon_raw: true`), never an icon font from a CDN.
 social_media_links:
     - name: Mastodon
-      href: https://example.com/@your-name
+      href: https://example.org/@your-name
