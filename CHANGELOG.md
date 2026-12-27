@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.2] - 2026-12-27
+
+### Changed
+
+-   The published contact-form template in `theme/views/vendor/plugin-contact-form/` is that of `@nera-static/plugin-contact-form` 2.1.0, so a new site can set `subject_field` in `config/contact-form.yaml` to let a form field supply the email's subject. Without that key the rendered form is the same as before.
+
 ## [1.4.1] - 2026-12-27
 
 ### Fixed
